@@ -39,11 +39,15 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Setup Android SDK & NDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
 
-      - name: Install NDK 25.2.9519653
-        run: sdkmanager "ndk;25.2.9519653"
+      - name: Setup Android NDK
+        id: setup-ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r28c
+          add-to-path: true
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -62,7 +66,7 @@ jobs:
 
       - name: Build Rust library for arm64
         env:
-          ANDROID_NDK_HOME: ${{ env.ANDROID_HOME }}/ndk/25.2.9519653
+          ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
           LIBCLANG_PATH: /usr/lib/llvm-15/lib
         run: |
           cargo ndk -t arm64-v8a -o flutter/android/app/src/main/jniLibs build --release --features flutter
