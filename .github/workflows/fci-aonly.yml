@@ -74,6 +74,19 @@ jobs:
       - name: Install cargo-ndk
         run: cargo install --locked cargo-ndk --version ${{ env.CARGO_NDK_VERSION }}
 
+      - name: Generate Flutter Rust Bridge
+        env:
+          LIBCLANG_PATH: /usr/lib/llvm-15/lib
+          LLVM_HOME: /usr/lib/llvm-15
+        run: |
+          (cd flutter && flutter pub get)
+          cargo install --locked flutter_rust_bridge_codegen --version 1.80.1 --features uuid
+          flutter_rust_bridge_codegen \
+            --rust-input ./src/flutter_ffi.rs \
+            --dart-output ./flutter/lib/generated_bridge.dart \
+            --llvm-path /usr/lib/llvm-15
+
+
       - name: Build Rust library for arm64
         env:
           ANDROID_NDK_HOME: ${{ steps.setup-ndk.outputs.ndk-path }}
